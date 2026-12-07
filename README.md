@@ -5,6 +5,7 @@
 * 支持扩展自定义通道
 
 ## 环境要求
+* php >= 7.4
 * laravel >= 6.0
 
 ## 安装
@@ -42,6 +43,35 @@ $markdown->atAll();
 
 Notify::send($markdown);
 ```
+
+## 限流(Rate Limiting)
+
+为防止触发第三方平台的调用频率限制(如钉钉 ~20 条/分、飞书 ~100 条/分),组件默认对每个通道进行发送频率限制。超过阈值的消息会被**丢弃并记录 warning 日志**,不会阻塞或抛异常。
+
+全局默认配置(`config/message.php`):
+```php
+'rate_limit' => [
+    'enabled'       => env('NOTIFY_RATE_LIMIT_ENABLED', true),
+    'max_attempts'  => env('NOTIFY_RATE_LIMIT_MAX', 5),      // 窗口内最多发送条数
+    'decay_seconds' => env('NOTIFY_RATE_LIMIT_DECAY', 60),   // 窗口时长(秒)
+],
+```
+
+按通道覆盖(`rate_limit` 恒为数组,与全局默认合并):
+```php
+'channels' => [
+    'dingtalk' => [
+        // ...
+        'rate_limit' => ['max_attempts' => 20],   // 该通道 20 条/分
+    ],
+    'feishu' => [
+        // ...
+        'rate_limit' => ['enabled' => false],     // 关闭该通道限流
+    ],
+],
+```
+
+> 计数状态存储在应用默认缓存中(生产建议用 redis 等共享驱动),以便多服务器部署时限流全局生效。
 
 ## 效果图
 ![效果图](assets/text.png)

@@ -2,6 +2,18 @@
 
 return [
     'default' => env('NOTIFY_DEFAULT_CHANNEL', 'dingtalk'),
+
+    /*
+     * 全局限流默认配置
+     * 超过阈值的消息将被丢弃并记录 warning 日志, 不阻塞、不抛异常。
+     * 各通道可在自己的 rate_limit 中覆盖以下任意字段, 或用 ['enabled' => false] 关闭。
+     */
+    'rate_limit' => [
+        'enabled'       => env('NOTIFY_RATE_LIMIT_ENABLED', true),
+        'max_attempts'  => env('NOTIFY_RATE_LIMIT_MAX', 5),
+        'decay_seconds' => env('NOTIFY_RATE_LIMIT_DECAY', 60),
+    ],
+
     'channels' => [
         'dingtalk' => [
             'driver' => Summer\MessageNotify\Channel\Dingtalk::class,
@@ -32,6 +44,12 @@ return [
              * 被@的群成员手机号
              */
             'at' => explode(',', env('DINGTALK_AT', '')),
+
+            /*
+             * 限流(可选, 与全局默认合并)
+             * 'rate_limit' => ['max_attempts' => 20],   // 该通道 20 条/分
+             * 'rate_limit' => ['enabled' => false],     // 关闭该通道限流
+             */
         ],
         'feishu' => [
             'driver' => Summer\MessageNotify\Channel\Feishu::class,
