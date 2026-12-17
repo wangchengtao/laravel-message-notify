@@ -7,15 +7,9 @@ use Psr\Log\LoggerInterface;
 
 class ChannelRateLimiter
 {
-    /**
-     * @var \Illuminate\Cache\RateLimiter
-     */
-    protected $limiter;
+    protected RateLimiter $limiter;
 
-    /**
-     * @var \Psr\Log\LoggerInterface|null
-     */
-    protected $logger;
+    protected ?LoggerInterface $logger;
 
     public function __construct(RateLimiter $limiter, ?LoggerInterface $logger = null)
     {

@@ -19,6 +19,12 @@ return [
             'driver' => Summer\MessageNotify\Channel\Dingtalk::class,
 
             /*
+             * 通道开关, 默认开启
+             * 关闭后不会调用钉钉接口发送消息(静默丢弃, 不抛异常、不记日志)
+             */
+            'enable' => env('DINGTALK_ENABLE', true),
+
+            /*
              * 自定义机器人调用接口的凭证
              * 自定义机器人安装后webhook地址中的access_token值。详情参考获取自定义机器人 Webhook 地址。
              */
@@ -53,6 +59,13 @@ return [
         ],
         'feishu' => [
             'driver' => Summer\MessageNotify\Channel\Feishu::class,
+
+            /*
+             * 通道开关, 默认开启
+             * 关闭后不会调用飞书接口发送消息(静默丢弃, 不抛异常、不记日志)
+             */
+            'enable' => env('FEISHU_ENABLE', true),
+
             'access_token' => env('FEISHU_ACCESS_TOKEN', 'your access token'),
             'auth_type' => env('FEISHU_KEYWORD', 'keyword'),
             'keyword' => env('FEISHU_KEYWORD', 'your keyword'),
@@ -60,6 +73,7 @@ return [
         ],
         'wechat' => [
             // 'driver' => Summer\MessageNotify\Channel\Wechat::class,
+            'enable' => env('WECHAT_ENABLE', true),
             'access_token' => env('WECHAT_ACCESS_TOKEN', 'your access token'),
         ],
     ],

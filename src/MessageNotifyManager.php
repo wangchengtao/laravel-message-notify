@@ -13,15 +13,12 @@ use Summer\LaravelMessageNotify\RateLimit\ChannelRateLimiter;
 
 class MessageNotifyManager
 {
-    /**
-     * @var \Illuminate\Contracts\Foundation\Application
-     */
-    protected $app;
+    protected Application $app;
 
     /**
      * @var array<string, AbstractChannel>
      */
-    protected $channels;
+    protected array $channels;
 
     public function __construct(Application $app)
     {

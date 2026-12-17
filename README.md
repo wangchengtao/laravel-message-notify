@@ -3,6 +3,7 @@
 ## 功能
 * 支持多种通道(钉钉群机器人 飞书群机器人)
 * 支持扩展自定义通道
+* 支持按通道开关, 关闭后不发送消息
 
 ## 环境要求
 * php >= 7.4
@@ -43,6 +44,31 @@ $markdown->atAll();
 
 Notify::send($markdown);
 ```
+
+## 通道开关
+
+每个通道可单独开关, 默认开启。关闭后不会调用钉钉/飞书等平台接口, 消息被**静默丢弃**(不抛异常、不记日志), 且不占用限流额度。
+
+```php
+'channels' => [
+    'dingtalk' => [
+        'driver' => Summer\MessageNotify\Channel\Dingtalk::class,
+        'enable' => env('DINGTALK_ENABLE', true),   // false 时该通道不发送
+        // ...
+    ],
+    'feishu' => [
+        'driver' => Summer\MessageNotify\Channel\Feishu::class,
+        'enable' => env('FEISHU_ENABLE', true),
+        // ...
+    ],
+],
+```
+
+> 开关由核心库 `AbstractChannel::send()` 在发送前统一判断, 因此 `Notify::send()` 和 `Notify::channel('dingtalk')->send()` 两种调用方式都会被拦住。
+>
+> 自定义通道继承 `AbstractChannel` 后覆写 `isEnabled()` 即可获得同样能力(基类默认返回 `true`)。
+>
+> 注意: `notify()` 直接返回平台原始响应, 不受开关约束; 需要开关生效请走 `send()`。
 
 ## 限流(Rate Limiting)
 

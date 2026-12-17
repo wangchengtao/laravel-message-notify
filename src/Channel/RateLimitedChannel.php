@@ -9,30 +9,15 @@ use Summer\MessageNotify\Message\AbstractMessage;
 
 class RateLimitedChannel extends AbstractChannel
 {
-    /**
-     * @var \Summer\MessageNotify\Channel\AbstractChannel
-     */
-    protected $inner;
+    protected AbstractChannel $inner;
 
-    /**
-     * @var \Summer\LaravelMessageNotify\RateLimit\ChannelRateLimiter
-     */
-    protected $limiter;
+    protected ChannelRateLimiter $limiter;
 
-    /**
-     * @var string
-     */
-    protected $key;
+    protected string $key;
 
-    /**
-     * @var int
-     */
-    protected $maxAttempts;
+    protected int $maxAttempts;
 
-    /**
-     * @var int
-     */
-    protected $decaySeconds;
+    protected int $decaySeconds;
 
     public function __construct(
         AbstractChannel $inner,
@@ -51,8 +36,20 @@ class RateLimitedChannel extends AbstractChannel
         $this->decaySeconds = $decaySeconds;
     }
 
+    /**
+     * 通道开关由被装饰的真实通道决定, 装饰器不得自行返回默认值。
+     */
+    public function isEnabled(): bool
+    {
+        return $this->inner->isEnabled();
+    }
+
     public function send(AbstractMessage $message): void
     {
+        if (! $this->isEnabled()) {
+            return; // 通道已关闭: 不计数、不发送
+        }
+
         if (! $this->limiter->allow($this->key, $this->maxAttempts, $this->decaySeconds)) {
             return; // 超限: 丢弃(日志已由 limiter 记录)
         }
